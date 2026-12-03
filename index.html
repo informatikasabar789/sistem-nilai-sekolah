@@ -1315,6 +1315,27 @@
 						</div>
 					</div>
 				</div>
+				
+				<!--<div style="margin-top: 15px;"> -->
+                <!-- TOMBOL ON/OFF TAMPILKAN NILAI AKHIR KE SISWA -->
+                <div class="setting-box" style="border-left: 4px solid #2563eb;">
+                    <div class="toggle-switch-wrapper">
+                        <div>
+                            <label for="show-final-score-toggle" style="cursor:pointer;">
+                                <strong>🎯 Tampilkan Nilai Akhir Pelajaran di Portal Siswa</strong>
+                            </label>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 2px;">
+                                Status saat ini: <span id="status-final-score-label" style="font-weight:bold; color:#059669;">ON (Ditampilkan ke Siswa)</span>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="show-final-score-toggle" checked onchange="toggleShowFinalScore(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- TAMBAHAN BARU: MODE STATUS SELESAI / TUNTAS (SEMBUNYIKAN ANGKA NILAI) -->
 			
                 <div class="setting-box">
                     <input type="checkbox" id="show-weight-checkbox" onchange="toggleShowWeight(this.checked)">
@@ -2946,7 +2967,8 @@
             attendanceData: teacherAttendanceData,
             showWeight: showWeightToStudent,
             showAttDetail: showAttDetailToStudent,
-            showAttHistory: showAttHistoryToStudent
+            showAttHistory: showAttHistoryToStudent,
+            showFinalScore: showFinalScoreToStudent // <-- Tambahkan baris ini
         };
 
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(guruBackup, null, 2));
@@ -2979,6 +3001,7 @@
                     if (data.showWeight !== undefined) showWeightToStudent = data.showWeight;
                     if (data.showAttDetail !== undefined) showAttDetailToStudent = data.showAttDetail;
                     if (data.showAttHistory !== undefined) showAttHistoryToStudent = data.showAttHistory;
+                    if (data.showFinalScore !== undefined) showFinalScoreToStudent = data.showFinalScore; // <-- Tambahkan baris ini
 
                     attendanceStatsCache = buildAttendanceCache(teacherAttendanceData);
                     saveData();
