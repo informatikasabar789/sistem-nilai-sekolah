@@ -563,6 +563,16 @@
 		}
 
         .input-score { width: 65px; text-align: center; }
+
+        /* Menghilangkan tanda panah naik-turun pada input angka */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
         .input-note { width: 180px; }
         .hidden { display: none !important; }
         .action-btns { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -4809,7 +4819,8 @@
                         const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
                         row += `<td>
                             <input type="number" class="input-score" value="${val}" 
-                            onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
+                            onwheel="this.blur()"
+							onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
                             onkeydown="checkEnter(event, () => this.blur())" placeholder="0">
                         </td>`;
                     });
@@ -4820,7 +4831,8 @@
                     const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
                     row += `<td>
                         <input type="number" class="input-score" value="${val}" 
-                        onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
+                        onwheel="this.blur()"
+						onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
                         onkeydown="checkEnter(event, () => this.blur())" placeholder="0">
                     </td>`;
                 }
