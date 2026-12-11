@@ -4208,6 +4208,12 @@
             filterCrud.innerHTML = optionsHtml;
             filterCrud.value = currentCrudVal && Array.from(filterCrud.options).some(o => o.value === currentCrudVal) ? currentCrudVal : "ALL";
         }
+		// --- TAMBAHKAN BLOK KODE INI ---
+        if (filterScore) {
+            filterScore.innerHTML = optionsHtml;
+            filterScore.value = currentScoreVal && Array.from(filterScore.options).some(o => o.value === currentScoreVal) ? currentScoreVal : "ALL";
+        }
+        // -------------------------------
         if (filterActivity) {
             const curActVal = filterActivity.value;
             filterActivity.innerHTML = optionsHtml;
