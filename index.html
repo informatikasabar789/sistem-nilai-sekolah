@@ -564,14 +564,21 @@
 
         .input-score { width: 65px; text-align: center; }
 
-        /* Menghilangkan tanda panah naik-turun pada input angka */
+        /* Menghilangkan tanda panah naik-turun di semua kondisi (normal, hover, focus) */
         input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]:hover::-webkit-inner-spin-button,
+        input[type=number]:hover::-webkit-outer-spin-button,
+        input[type=number]:focus::-webkit-inner-spin-button,
+        input[type=number]:focus::-webkit-outer-spin-button { 
+            -webkit-appearance: none !important; 
+            appearance: none !important;
+            margin: 0 !important; 
+            display: none !important;
         }
         input[type=number] {
-            -moz-appearance: textfield;
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
         }
         .input-note { width: 180px; }
         .hidden { display: none !important; }
