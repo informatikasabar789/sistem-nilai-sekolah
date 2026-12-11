@@ -4704,7 +4704,34 @@
         return -1;
     }
 
-    window.renderTeacherTable = function() {
+    // Navigasi kursor antar kotak nilai menggunakan tombol panah keyboard (seperti Excel)
+    window.handleScoreKeyNav = function(event, inputEl) {
+        if (event.key === 'Enter' || event.keyCode === 13) {
+            event.preventDefault();
+            inputEl.blur();
+            return;
+        }
+
+        if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            event.preventDefault(); // Mencegah angka nilai bertambah/berkurang (+1/-1)
+            const currentTd = inputEl.closest('td');
+            const currentTr = currentTd.closest('tr');
+            const colIndex = Array.from(currentTr.children).indexOf(currentTd);
+            const targetTr = event.key === 'ArrowDown' 
+                ? currentTr.nextElementSibling 
+                : currentTr.previousElementSibling;
+
+            if (targetTr && targetTr.children[colIndex]) {
+                const targetInput = targetTr.children[colIndex].querySelector('input.input-score');
+                if (targetInput) {
+                    targetInput.focus();
+                    targetInput.select(); // Langsung blok angka agar cepat diketik
+                }
+            }
+        }
+    }
+	
+	window.renderTeacherTable = function() {
         const thead = document.getElementById('teacher-table-head');
         const tbody = document.getElementById('teacher-table-body');
         if (!thead || !tbody) return;
@@ -4819,9 +4846,9 @@
                         const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
                         row += `<td>
                             <input type="number" class="input-score" value="${val}" 
-                            onwheel="this.blur()"
+							onwheel="this.blur()"
 							onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
-                            onkeydown="checkEnter(event, () => this.blur())" placeholder="0">
+							onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
                         </td>`;
                     });
                     const avgCat = getCategoryScore(student.id, cat, false);
@@ -4831,9 +4858,9 @@
                     const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
                     row += `<td>
                         <input type="number" class="input-score" value="${val}" 
-                        onwheel="this.blur()"
+						onwheel="this.blur()"
 						onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
-                        onkeydown="checkEnter(event, () => this.blur())" placeholder="0">
+						onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
                     </td>`;
                 }
             });
