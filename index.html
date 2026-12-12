@@ -563,6 +563,23 @@
 		}
 
         .input-score { width: 65px; text-align: center; }
+		/* Tanda merah untuk nilai 0 atau kosong di halaman Guru & Murid */
+        .score-zero-alert {
+            background-color: #fef2f2 !important;
+            border: 1.5px solid #ef4444 !important;
+            color: #dc2626 !important;
+            font-weight: bold !important;
+        }
+
+        .badge-score-zero {
+            display: inline-block;
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #f87171;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
 
         /* Menghilangkan tanda panah naik-turun di semua kondisi (normal, hover, focus) */
         input[type=number]::-webkit-inner-spin-button, 
@@ -4553,12 +4570,21 @@
         return teacherScoresData[studentId];
     }
 
-    window.updateScore = function(studentId, key, value) {
+    window.updateScore = function(studentId, key, value, inputEl = null) {
         const sData = getStudentScoreObj(studentId);
         const numericVal = value === '' ? null : (parseFloat(value) || 0);
         
         if (numericVal === null) delete sData.scores[key];
         else sData.scores[key] = numericVal;
+
+        // Ubah warna kotak input secara real-time (merah jika 0 atau kosong)
+        if (inputEl) {
+            if (numericVal === null || numericVal === 0) {
+                inputEl.classList.add('score-zero-alert');
+            } else {
+                inputEl.classList.remove('score-zero-alert');
+            }
+        }
 
         const student = masterStudents.find(s => s.id === studentId);
         if (student) {
@@ -4568,6 +4594,8 @@
                     if (avgEl) {
                         const avgCat = getCategoryScore(studentId, cat, false);
                         avgEl.innerText = avgCat !== null ? formatScoreNumber(avgCat) : '-';
+                        if (avgCat === 0) avgEl.style.color = '#dc2626';
+                        else avgEl.style.color = '';
                     }
                 }
             });
@@ -4575,13 +4603,17 @@
             // Update Nilai Akhir (Versi Guru)
             const finalEl = document.getElementById(`final_${studentId}`);
             if (finalEl) {
-                finalEl.innerText = calculateFinalScore(studentId, student.className, false);
+                const finalGuruVal = calculateFinalScore(studentId, student.className, false);
+                finalEl.innerText = finalGuruVal;
+                finalEl.style.color = parseFloat(finalGuruVal) === 0 ? '#dc2626' : '';
             }
 
-            // TAMBAHAN: Update Nilai Akhir (Versi yang tampil di Murid)
+            // Update Nilai Akhir (Versi yang tampil di Murid)
             const finalStudentEl = document.getElementById(`final_student_${studentId}`);
             if (finalStudentEl) {
-                finalStudentEl.innerText = calculateFinalScore(studentId, student.className, true);
+                const finalStuVal = calculateFinalScore(studentId, student.className, true);
+                finalStudentEl.innerText = finalStuVal;
+                finalStudentEl.style.color = parseFloat(finalStuVal) === 0 ? '#dc2626' : '#2563eb';
             }
         }
 
@@ -4851,30 +4883,38 @@
                     cat.subItems.forEach(s => {
                         const scoreKey = `sub_${s.id}`;
                         const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
+                        const isZeroOrEmpty = (val === '' || parseFloat(val) === 0);
                         row += `<td>
-                            <input type="number" class="input-score" value="${val}" 
-							onwheel="this.blur()"
-							onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
-							onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
+                            <input type="number" class="input-score ${isZeroOrEmpty ? 'score-zero-alert' : ''}" value="${val}" 
+                            onwheel="this.blur()"
+                            onchange="updateScore(${student.id}, '${scoreKey}', this.value, this)" 
+                            onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
                         </td>`;
                     });
                     const avgCat = getCategoryScore(student.id, cat, false);
-                    row += `<td id="avg_${student.id}_${cat.id}" style="background:#f0f9ff; font-weight:bold;">${avgCat !== null ? formatScoreNumber(avgCat) : '-'}</td>`;
+                    const avgColor = avgCat === 0 ? 'color:#dc2626;' : '';
+                    row += `<td id="avg_${student.id}_${cat.id}" style="background:#f0f9ff; font-weight:bold; ${avgColor}">${avgCat !== null ? formatScoreNumber(avgCat) : '-'}</td>`;
                 } else {
                     const scoreKey = `cat_${cat.id}`;
                     const val = sData.scores && sData.scores[scoreKey] !== undefined ? sData.scores[scoreKey] : '';
+                    const isZeroOrEmpty = (val === '' || parseFloat(val) === 0);
                     row += `<td>
-                        <input type="number" class="input-score" value="${val}" 
-						onwheel="this.blur()"
-						onchange="updateScore(${student.id}, '${scoreKey}', this.value)" 
-						onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
+                        <input type="number" class="input-score ${isZeroOrEmpty ? 'score-zero-alert' : ''}" value="${val}" 
+                        onwheel="this.blur()"
+                        onchange="updateScore(${student.id}, '${scoreKey}', this.value, this)" 
+                        onkeydown="handleScoreKeyNav(event, this)" placeholder="0">
                     </td>`;
                 }
             });
 
             const currentNote = sData.note || '';
-            row += `<td><strong id="final_${student.id}">${calculateFinalScore(student.id, student.className, false)}</strong></td>`;
-            row += `<td style="background:#eff6ff; text-align:center;"><strong id="final_student_${student.id}" style="color:#2563eb;">${calculateFinalScore(student.id, student.className, true)}</strong></td>`;
+            const finalGuruScore = calculateFinalScore(student.id, student.className, false);
+            const finalStuScore = calculateFinalScore(student.id, student.className, true);
+            const guruFinalColor = parseFloat(finalGuruScore) === 0 ? 'color:#dc2626;' : '';
+            const stuFinalColor = parseFloat(finalStuScore) === 0 ? 'color:#dc2626;' : 'color:#2563eb;';
+
+            row += `<td><strong id="final_${student.id}" style="${guruFinalColor}">${finalGuruScore}</strong></td>`;
+            row += `<td style="background:#eff6ff; text-align:center;"><strong id="final_student_${student.id}" style="${stuFinalColor}">${finalStuScore}</strong></td>`;
             row += `<td>
                 <input type="text" class="input-note" value="${currentNote}" 
                 placeholder="misal: Belum Tugas 1" 
@@ -5643,11 +5683,15 @@
             const gStatusKkmValue = gStore.statusKkmValue !== undefined ? parseFloat(gStore.statusKkmValue) : 75;
 
             const formatStudentScoreOrStatus = (rawVal) => {
+                const isZeroVal = rawVal !== null && rawVal !== undefined && rawVal !== '' && parseFloat(rawVal) === 0;
+
                 if (!gStatusOnlyMode) {
-                    return rawVal !== null && rawVal !== undefined && rawVal !== '' ? formatScoreNumber(rawVal) : '-';
+                    if (rawVal === null || rawVal === undefined || rawVal === '') return '-';
+                    const formatted = formatScoreNumber(rawVal);
+                    return isZeroVal ? `<span class="badge-score-zero">${formatted}</span>` : formatted;
                 }
 
-                const hasScore = rawVal !== null && rawVal !== undefined && rawVal !== '' && !isNaN(parseFloat(rawVal));
+                const hasScore = rawVal !== null && rawVal !== undefined && rawVal !== '' && !isNaN(parseFloat(rawVal)) && parseFloat(rawVal) > 0;
                 if (gStatusLabelType === 'tuntas') {
                     const isPassed = hasScore && parseFloat(rawVal) >= gStatusKkmValue;
                     return isPassed
@@ -5698,10 +5742,11 @@
 
             const gShowFinalScore = gStore.showFinalScore !== undefined ? gStore.showFinalScore : true;
             const finalScore = calculateFinalScore(currentLoggedInStudent.id, currentLoggedInStudent.className, true, gCats, sData.scores, gAttWgt, singleStudentCache);
+            const isFinalZero = parseFloat(finalScore) === 0;
             
             const finalScoreHtml = gShowFinalScore ? `
                 <div style="margin-top: 12px; font-weight: bold; font-size: 15px;">
-                    Nilai Akhir Pelajaran: <span style="color: #2563eb;">${finalScore}</span>
+                    Nilai Akhir Pelajaran: ${isFinalZero ? `<span class="badge-score-zero">${finalScore}</span>` : `<span style="color: #2563eb;">${finalScore}</span>`}
                 </div>
             ` : '';
 
