@@ -571,14 +571,25 @@
             font-weight: bold !important;
         }
 
+        /* Membuat seluruh area sel tabel (<td>) berwarna merah penuh jika berisi angka 0 */
+        td:has(.badge-score-zero) {
+            background-color: #fee2e2 !important;
+            color: #dc2626 !important;
+            font-weight: bold !important;
+        }
+
         .badge-score-zero {
             display: inline-block;
-            background-color: #fee2e2;
             color: #dc2626;
+            font-weight: bold;
+        }
+
+        /* Khusus untuk teks "Nilai Akhir Pelajaran: 0" di bawah tabel */
+        div > .badge-score-zero {
+            background-color: #fee2e2;
             border: 1px solid #f87171;
             padding: 2px 8px;
             border-radius: 6px;
-            font-weight: bold;
         }
 
         /* Menghilangkan tanda panah naik-turun di semua kondisi (normal, hover, focus) */
@@ -5718,10 +5729,10 @@
                         const visibleSubItems = cat.subItems.filter(s => s.visible);
                         if (visibleSubItems.length > 0) {
                             const avgCat = getCategoryScore(currentLoggedInStudent.id, cat, true, sData.scores);
-                            rowsScoresHtml += `<tr style="background:#f1f5f9; font-weight:bold;">
-                                <td>${cat.name} (Rata-Rata)</td>
-                                ${gShowWeight && !gStatusOnlyMode ? `<td>${cat.weight}%</td>` : ''}
-                                <td>${formatStudentScoreOrStatus(avgCat)}</td></tr>`;
+							rowsScoresHtml += `<tr style="background:#f1f5f9; font-weight:bold;">
+								<td>${cat.name} (Rata-Rata)</td>
+								${gShowWeight && !gStatusOnlyMode ? `<td>${cat.weight}%</td>` : ''}
+								<td>${formatStudentScoreOrStatus(avgCat)}</td></tr>`;
 
                             visibleSubItems.forEach(s => {
                                 const val = sData.scores[`sub_${s.id}`];
